@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="膳食对账台">
+<title>膳食出餐与对账台 · 省中西医结合医院</title>
+<style>
+  :root {
+    --bg: #F5F6F8;
+    --bg-elevated: #FFFFFF;
+    --bg-subtle: #EEF0F4;
+    --bg-hover: #E6E9EF;
+    --text: #111827;
+    --text-secondary: #4B5563;
+    --text-muted: #8B93A1;
+    --border: #E5E7EB;
+    --border-strong: #D1D5DB;
+    --accent: #0F766E;
+    --accent-soft: rgba(15, 118, 110, 0.10);
+    --accent-text: #0D9488;
+    --danger: #DC2626;
+    --danger-soft: rgba(220, 38, 38, 0.10);
+    --warn: #D97706;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --success: #059669;
+    --success-soft: rgba(5, 150, 105, 0.10);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14);
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0D1117;
+      --bg-elevated: #161B22;
+      --bg-subtle: #1F2630;
+      --bg-hover: #28313E;
+      --text: #F3F4F6;
+      --text-secondary: #B4BCC8;
+      --text-muted: #7D8594;
+      --border: #262E3A;
+      --border-strong: #374151;
+      --accent: #14B8A6;
+      --accent-soft: rgba(20, 184, 166, 0.15);
+      --accent-text: #2DD4BF;
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --success: #34D399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0D1117;
+    --bg-elevated: #161B22;
+    --bg-subtle: #1F2630;
+    --bg-hover: #28313E;
+    --text: #F3F4F6;
+    --text-secondary: #B4BCC8;
+    --text-muted: #7D8594;
+    --border: #262E3A;
+    --border-strong: #374151;
+    --accent: #14B8A6;
+    --accent-soft: rgba(20, 184, 166, 0.15);
+    --accent-text: #2DD4BF;
+    --danger: #F87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --warn: #FBBF24;
+    --warn-soft: rgba(251, 191, 36, 0.14);
+    --success: #34D399;
+    --success-soft: rgba(52, 211, 153, 0.14);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.5);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* App Shell */
+  .app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + var(--safe-top)) 16px 10px;
+  }
+
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28);
+  }
+
+  .brand-mark svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .icon-btn:hover { background: var(--bg-hover); }
+  .icon-btn:active { transform: scale(0.97); }
+  .icon-btn svg { width: 16px; height: 16px; display: block; flex-shrink: 0; }
+
+  /* Desktop / Wide Tabs inside header or below */
+  .nav-bar-desktop {
+    display: none;
+    background: var(--bg-subtle);
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+
+  .nav-pill {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+
+  .nav-pill svg { width: 15px; height: 15px; display: block; }
+  .nav-pill.active {
+    background: var(--bg-elevated);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  @media (min-width: 820px) {
+    .nav-bar-desktop { display: inline-flex; }
+    .bottom-nav { display: none !important; }
+    .main-container { padding-bottom: 36px !important; }
+  }
+
+  /* Main Content */
+  .main-container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 14px calc(86px + var(--safe-bottom));
+    flex: 1;
+  }
+
+  /* Date Strip */
+  .date-strip-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .date-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0;
+    flex: 1;
+  }
+
+  .date-strip::-webkit-scrollbar { display: none; }
+
+  .date-chip {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border-radius: 12px;
+    padding: 7px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 64px;
+    position: relative;
+    transition: all 0.15s;
+  }
+
+  .date-chip .dc-day { font-size: 13px; font-weight: 700; }
+  .date-chip .dc-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+  .date-chip .dc-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    position: absolute;
+    top: 5px;
+    right: 6px;
+  }
+  .dc-dot.alert { background: var(--danger); }
+  .dc-dot.ok { background: var(--success); }
+
+  .date-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+  }
+  .date-chip.active .dc-sub { color: rgba(255, 255, 255, 0.82); }
+  .date-chip.active .dc-dot.alert { background: #FDE047; }
+  .date-chip.active .dc-dot.ok { background: #A7F3D0; }
+
+  .date-add-btn {
+    flex-shrink: 0;
+    height: 48px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px dashed var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .date-add-btn svg { width: 15px; height: 15px; }
+
+  /* Banners & Cards */
+  .status-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    margin-bottom: 14px;
+    font-size: 13px;
+    border: 1px solid transparent;
+  }
+
+  .status-banner.locked {
+    background: var(--warn-soft);
+    border-color: rgba(217, 119, 6, 0.25);
+    color: var(--text);
+  }
+
+  .status-banner.unlocked {
+    background: var(--accent-soft);
+    border-color: rgba(15, 118, 110, 0.22);
+    color: var(--text);
+  }
+
+  .status-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .status-banner-left svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--warn);
+  }
+
+  .status-banner.unlocked .status-banner-left svg {
+    color: var(--accent);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #FFFFFF; }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-subtle { background: var(--bg-subtle); color: var(--text); border: 1px solid var(--border); }
+  .btn-subtle:hover { background: var(--bg-hover); }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  @media (min-width: 680px) {
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  }
+
+  .kpi-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .kpi-card.danger {
+    border-color: rgba(220, 38, 38, 0.35);
+    background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--danger-soft) 100%);
+  }
+
+  .kpi-card.accent {
+    border-color: rgba(15, 118, 110, 0.32);
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .kpi-val {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .kpi-val.danger { color: var(--danger); }
+  .kpi-val.accent { color: var(--accent-text); }
+  .kpi-val.warn { color: var(--warn); }
+  .kpi-val.success { color: var(--success); }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  /* Section & Dept Cards */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 16px 0 10px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 740px) {
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 15px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card.alert-border {
+    border-color: rgba(220, 38, 38, 0.4);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge-danger { background: var(--danger-soft); color: var(--danger); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); }
+  .badge-success { background: var(--success-soft); color: var(--success); }
+  .badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+
+  /* Metric Tap Inputs */
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .field-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .tap-field {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    border-radius: 11px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    width: 100%;
+    color: var(--text);
+  }
+
+  .tap-field:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--bg-elevated);
+  }
+
+  .tap-field:disabled {
+    opacity: 0.85;
+    cursor: default;
+  }
+
+  .tap-field.highlight {
+    border-color: rgba(15, 118, 110, 0.45);
+    background: var(--accent-soft);
+  }
+
+  .tap-field.warn-hl {
+    border-color: rgba(217, 119, 6, 0.45);
+    background: var(--warn-soft);
+  }
+
+  .tf-label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .tf-val {
+    display: block;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .tf-val.neg { color: var(--danger); }
+  .tf-val.pos { color: var(--accent-text); }
+
+  .dept-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  .note-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+  }
+
+  .note-input:focus { border-color: var(--accent); }
+  .note-input:disabled { opacity: 0.78; }
+
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .q-tag {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .q-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Signoff Meal Tabs */
+  .meal-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg-subtle);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+
+  .meal-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 8px 6px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .meal-seg-btn.active {
+    background: var(--bg-elevated);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .signoff-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+  .signoff-row:last-child { border-bottom: none; }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step-btn:active { background: var(--bg-hover); transform: scale(0.95); }
+
+  .step-val {
+    min-width: 44px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Pure CSS Bar Chart for Monthly Dashboard */
+  .chart-box {
+    margin-top: 8px;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 52px 1fr 78px;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 12px;
+  }
+  .bar-row:last-child { border-bottom: none; }
+
+  .bar-track {
+    height: 16px;
+    background: var(--bg-subtle);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .bar-seg-meal {
+    background: var(--danger);
+    height: 100%;
+  }
+
+  .bar-seg-addon {
+    background: var(--warn);
+    height: 100%;
+  }
+
+  .bar-seg-ok {
+    background: var(--success);
+    height: 100%;
+    opacity: 0.45;
+  }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Table */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 520px;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    background: var(--bg-subtle);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  /* Bottom Navigation (Mobile) */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + var(--safe-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .bn-item {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 4px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .bn-item svg { width: 20px; height: 20px; display: block; }
+  .bn-item.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* Modal / Sheet */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(15, 23, 42, 0.52);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .overlay.open { display: flex; }
+
+  @media (min-width: 640px) {
+    .overlay { align-items: center; padding: 20px; }
+    .sheet { border-radius: var(--radius-lg) !important; max-width: 440px !important; }
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    background: var(--bg-elevated);
+    border-radius: 20px 20px 0 0;
+    padding: 16px 16px calc(18px + var(--safe-bottom));
+    box-shadow: var(--shadow-lg);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--border-strong);
+    margin: 0 auto 12px;
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .sheet-title { font-size: 16px; font-weight: 700; }
+
+  /* Anti-misclick Custom Keypad */
+  .kp-display {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .kp-meta { font-size: 12px; color: var(--text-muted); }
+  .kp-val { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+
+  .kp-quick {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .kp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .kp-key {
+    height: 50px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .kp-key:active { background: var(--bg-hover); transform: scale(0.97); }
+  .kp-key.fn { font-size: 14px; font-weight: 700; }
+  .kp-key.ok {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    font-size: 16px;
+  }
+
+  /* Form controls inside modal */
+  .form-group { margin-bottom: 12px; }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+  .form-input, .form-select {
+    width: 100%;
+    height: 40px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--accent); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + var(--safe-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #111827;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s;
+    z-index: 120;
+    box-shadow: var(--shadow-md);
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="m9 14 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">膳食出餐与对账台</div>
+          <div class="brand-sub" id="priceSubtitle">省中西医结合医院 · 基础 ¥12/份 · 加菜 ¥3/项</div>
+        </div>
+      </div>
+
+      <nav class="nav-bar-desktop" aria-label="主导航">
+        <button class="nav-pill active" data-tab="daily">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+          每日对账
+        </button>
+        <button class="nav-pill" data-tab="signoff">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          龙军出餐签收
+        </button>
+        <button class="nav-pill" data-tab="monthly">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          月度查漏看板
+        </button>
+        <button class="nav-pill" data-tab="postpartum">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.6 0-2.8.9-2.8 2 0 2.5 5.6 1.2 5.6 4 0 1.2-1.2 2-2.8 2-1.2 0-2.3-.5-2.8-1.5"/><path d="M12 6.5v11"/></svg>
+          月子餐台账
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnSettings" title="单价设置与数据备份">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>设置</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Views -->
+  <main class="main-container">
+    <!-- TAB 1: DAILY RECONCILIATION -->
+    <section id="view-daily">
+      <div class="date-strip-wrap">
+        <div class="date-strip" id="dateStrip"></div>
+        <button class="date-add-btn" id="btnAddDate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          新增日期
+        </button>
+      </div>
+
+      <div id="lockBanner"></div>
+      <div class="kpi-grid" id="dailyKpis"></div>
+
+      <div class="section-head">
+        <div class="section-title">各科室当日对账明细</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-subtle btn-sm" id="btnCopyDaily">复制微信对账</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="deptCards"></div>
+    </section>
+
+    <!-- TAB 2: LONGJUN SIGNOFF -->
+    <section id="view-signoff" class="hidden">
+      <div class="date-strip-wrap">
+        <div class="date-strip" id="signoffDateStrip"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head" style="margin-bottom:8px;">
+          <div>
+            <div class="card-title">后厨装车点数与退餐核销（<span id="signoffDateTitle"></span>）</div>
+            <div class="card-sub">每顿装车前由后厨点清盒数，龙军核对签字；退餐必须带回原盒核销</div>
+          </div>
+          <span class="badge badge-neutral" id="signoffTotalBadge">全天实出 0 份</span>
+        </div>
+
+        <div class="meal-seg" id="mealSeg">
+          <button class="meal-seg-btn active" data-meal="breakfast">早餐</button>
+          <button class="meal-seg-btn" data-meal="lunch">午餐</button>
+          <button class="meal-seg-btn" data-meal="dinner">晚餐</button>
+        </div>
+
+        <div id="signoffRows"></div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);justify-content:space-between;align-items:center;">
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="chkLongjunSigned" style="width:18px;height:18px;accent-color:var(--accent);">
+            本餐龙军已点数签收
+          </label>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-subtle btn-sm" id="btnCopySignoff">复制本餐签收</button>
+            <button class="btn btn-primary btn-sm" id="btnSyncToDaily">同步全天实出数到对账</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">当日三餐汇总与退餐明细</div>
+        <div class="table-wrap">
+          <table id="signoffSummaryTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MONTHLY AUDIT DASHBOARD -->
+    <section id="view-monthly" class="hidden">
+      <div class="section-head" style="margin-top:0;">
+        <div class="section-title">月度查漏与汇总看板</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-subtle btn-sm" id="btnExportCsv">导出 CSV 报表</button>
+          <button class="btn btn-primary btn-sm" id="btnCopyBossReport">复制老板汇报</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="monthlyKpis"></div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head" style="margin-bottom:6px;">
+          <div>
+            <div class="card-title">每日漏算/风险金额趋势（基础餐少报 + 3元加菜漏对）</div>
+            <div class="card-sub">一眼看出哪天份数少报、哪天加菜费未结</div>
+          </div>
+        </div>
+        <div class="legend-row">
+          <span><i class="legend-dot" style="background:var(--danger);"></i>基础餐少报金额</span>
+          <span><i class="legend-dot" style="background:var(--warn);"></i>3元加菜漏算金额</span>
+          <span><i class="legend-dot" style="background:var(--success);opacity:0.55;"></i>核对平账</span>
+        </div>
+        <div class="chart-box" id="monthlyChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">逐日对账总表（点击日期可跳转核查）</div>
+        <div class="table-wrap">
+          <table id="monthlyTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: POSTPARTUM MEALS LEDGER -->
+    <section id="view-postpartum" class="hidden">
+      <div class="section-head" style="margin-top:0;">
+        <div class="section-title">月子餐极简台账（4 字段）</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-subtle btn-sm" id="btnCopyPostpartum">复制汇总</button>
+          <button class="btn btn-primary btn-sm" id="btnAddPostpartum">+ 新增月子餐</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="postpartumKpis"></div>
+
+      <div class="card">
+        <div class="card-sub" style="margin-bottom:10px;">记录产科客户、订餐周期、应收与转老板状态；点击状态按钮可快速核销已转款。</div>
+        <div class="table-wrap">
+          <table id="postpartumTable"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav" aria-label="底部导航">
+    <button class="bn-item active" data-tab="daily">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+      每日对账
+    </button>
+    <button class="bn-item" data-tab="signoff">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      出餐签收
+    </button>
+    <button class="bn-item" data-tab="monthly">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      查漏看板
+    </button>
+    <button class="bn-item" data-tab="postpartum">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.6 0-2.8.9-2.8 2 0 2.5 5.6 1.2 5.6 4 0 1.2-1.2 2-2.8 2-1.2 0-2.3-.5-2.8-1.5"/><path d="M12 6.5v11"/></svg>
+      月子餐
+    </button>
+  </nav>
+</div>
+
+<!-- Anti-misclick Numeric Keypad Modal -->
+<div class="overlay" id="keypadOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title" id="kpTitle">输入数量</div>
+      <button class="btn btn-subtle btn-sm" id="kpClose">取消</button>
+    </div>
+    <div class="kp-display">
+      <div>
+        <div class="kp-meta" id="kpSubtitle">防误触键盘 · 点击确认写入</div>
+        <div class="kp-val num" id="kpValue">0</div>
+      </div>
+      <button class="btn btn-subtle btn-sm" id="kpSignBtn" style="display:none;">切换 +/-</button>
+    </div>
+    <div class="kp-quick">
+      <button class="btn btn-subtle" data-qk="-5">-5</button>
+      <button class="btn btn-subtle" data-qk="-1">-1</button>
+      <button class="btn btn-subtle" data-qk="+1">+1</button>
+      <button class="btn btn-subtle" data-qk="+5">+5</button>
+    </div>
+    <div class="kp-grid">
+      <button class="kp-key" data-k="1">1</button>
+      <button class="kp-key" data-k="2">2</button>
+      <button class="kp-key" data-k="3">3</button>
+      <button class="kp-key" data-k="4">4</button>
+      <button class="kp-key" data-k="5">5</button>
+      <button class="kp-key" data-k="6">6</button>
+      <button class="kp-key" data-k="7">7</button>
+      <button class="kp-key" data-k="8">8</button>
+      <button class="kp-key" data-k="9">9</button>
+      <button class="kp-key fn" data-k="clear">清零</button>
+      <button class="kp-key" data-k="0">0</button>
+      <button class="kp-key fn" data-k="back">退格</button>
+    </div>
+    <button class="btn btn-primary" id="kpConfirm" style="width:100%;height:46px;margin-top:10px;font-size:15px;">确认写入</button>
+  </div>
+</div>
+
+<!-- Add Date Modal -->
+<div class="overlay" id="addDateOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title">新增对账日期</div>
+      <button class="btn btn-subtle btn-sm" onclick="closeModal('addDateOverlay')">关闭</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">选择日期</label>
+      <input type="date" class="form-input" id="newDateInput">
+    </div>
+    <div class="form-group">
+      <label class="form-label">是否沿用前一天的加菜项配置（如康印河每日加猪肝 4 顿）</label>
+      <select class="form-select" id="newDateCarry">
+        <option value="yes">是，自动带入前一日加菜备注</option>
+        <option value="no">否，全新空白单</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" id="btnConfirmAddDate" style="width:100%;height:44px;">创建并进入录入</button>
+  </div>
+</div>
+
+<!-- Add/Edit Postpartum Modal -->
+<div class="overlay" id="postpartumOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title" id="ppModalTitle">新增月子餐登记</div>
+      <button class="btn btn-subtle btn-sm" onclick="closeModal('postpartumOverlay')">关闭</button>
+    </div>
+    <input type="hidden" id="ppEditId">
+    <div class="form-group">
+      <label class="form-label">1. 客户 / 床号</label>
+      <input type="text" class="form-input" id="ppCustomer" placeholder="例：产科 608床 张女士">
+    </div>
+    <div class="form-group">
+      <label class="form-label">2. 订餐起止（天数）</label>
+      <input type="text" class="form-input" id="ppPeriod" placeholder="例：12.22-12.28（7天）">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label class="form-label">3. 应收金额（元）</label>
+        <input type="number" class="form-input num" id="ppTotal" placeholder="1400">
+      </div>
+      <div class="form-group">
+        <label class="form-label">4. 已转老板（元）</label>
+        <input type="number" class="form-input num" id="ppPaid" placeholder="1400">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">收款与交账备注</label>
+      <input type="text" class="form-input" id="ppNote" placeholder="例：师傅代收，12.22已转老板">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-danger hidden" id="btnDeletePp" style="height:44px;">删除</button>
+      <button class="btn btn-primary" id="btnSavePp" style="flex:1;height:44px;">保存台账</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings & Backup Modal -->
+<div class="overlay" id="settingsOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title">单价设置与数据备份</div>
+      <button class="btn btn-subtle btn-sm" onclick="closeModal('settingsOverlay')">关闭</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label class="form-label">基础餐单价（元/份）</label>
+        <input type="number" class="form-input num" id="setBasePrice">
+      </div>
+      <div class="form-group">
+        <label class="form-label">加单品单价（元/项）</label>
+        <input type="number" class="form-input num" id="setAddonPrice">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">外观主题</label>
+      <select class="form-select" id="setTheme">
+        <option value="auto">跟随系统自动切换（浅色/深色）</option>
+        <option value="light">始终浅色模式</option>
+        <option value="dark">始终深色模式</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" id="btnSaveSettings" style="width:100%;height:42px;margin-bottom:14px;">保存设置</button>
+
+    <div style="padding-top:12px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn btn-subtle" id="btnExportJson">导出 JSON 备份</button>
+      <button class="btn btn-subtle" id="btnImportJson">导入 JSON 恢复</button>
+    </div>
+    <input type="file" id="jsonFileInput" accept=".json" class="hidden">
+
+    <button class="btn btn-danger" id="btnResetDemo" style="width:100%;margin-top:10px;">恢复 12月14-21日 初始核查数据</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">已保存</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'canteen_meal_reconcile_v2';
+
+  const DEPTS = [
+    { key: 'neuro', name: '神经外科 + NICU', sub: '住院楼六层 · 荣亚如对接' },
+    { key: 'icu', name: '重症医学科 (ICU)', sub: '综合ICU · 程方园对接' },
+    { key: 'chu2', name: '12楼外二科 / 零星', sub: '高艳等零星床位' },
+    { key: 'guke', name: '骨科 / 其他病区', sub: '临时订餐病区' }
+  ];
+
+  function createEmptySignoff() {
+    const mk = () => ({ neuro: 0, icu: 0, chu2: 0, guke: 0, addon: 0, ret: 0, signed: false });
+    return { breakfast: mk(), lunch: mk(), dinner: mk() };
+  }
+
+  function getInitialState() {
+    return {
+      settings: { basePrice: 12, addonPrice: 3, theme: 'auto' },
+      selectedDate: '2026-12-20',
+      records: {
+        '2026-12-14': {
+          locked: true,
+          depts: {
+            neuro: { table: 66, change: 8, reported: 74, addon: 0, addonPaid: true, note: '云文档白天补录转科病人，群报74份平账' },
+            icu:   { table: 21, change: 0, reported: 21, addon: 0, addonPaid: true, note: '对照日：一转出一新增抵消，21=21精准平账' },
+            chu2:  { table: 1, change: 0, reported: 1, addon: 0, addonPaid: true, note: '' },
+            guke:  { table: 3, change: 0, reported: 3, addon: 0, addonPaid: true, note: '' }
+          },
+          signoff: createEmptySignoff()
+        },
+        '2026-12-15': {
+          locked: true,
+          depts: {
+            neuro: { table: 72, change: 3, reported: 75, addon: 0, addonPaid: true, note: '含转科李永华4餐，实报75份' },
+            icu:   { table: 20, change: 1, reported: 20, addon: 0, addonPaid: true, note: '【少报1份】ICU-6赵树军午餐绿标未计入（14:24增ICU-8晚+1，应21实报20）' },
+            chu2:  { table: 2, change: 0, reported: 2, addon: 0, addonPaid: true, note: '' },
+            guke:  { table: 3, change: 0, reported: 3, addon: 0, addonPaid: true, note: '' }
+          },
+          signoff: createEmptySignoff()
+        },
+        '2026-12-16': {
+          locked: true,
+          depts: {
+            neuro: { table: 73, change: 1, reported: 74, addon: 0, addonPaid: true, note: '24/41/5晚取消(-3)、2林怀玉晚(+1)，含云表李永华' },
+            icu:   { table: 24, change: 0, reported: 23, addon: 1, addonPaid: false, note: '【少报1份+漏1顿加猪肝】赵树军午餐绿标少1份；17:12起ICU-8康印河晚餐开始加猪肝(¥3未对账)' },
+            chu2:  { table: 1, change: 0, reported: 1, addon: 0, addonPaid: true, note: '' },
+            guke:  { table: 3, change: 0, reported: 3, addon: 0, addonPaid: true, note: '' }
+          },
+          signoff: createEmptySignoff()
+        },
+        '2026-12-17': {
+          locked: true,
+          depts: {
+            neuro: { table: 79, change: 2, reported: 79, addon: 0, addonPaid: true, note: '【先回对后补报少2份】21:09先回79份对，21:32才补报4笔变动(净+2份=¥24)未改账' },
+            icu:   { table: 24, change: -1, reported: 22, addon: 4, addonPaid: false, note: '【少报1份+漏4顿加猪肝】17:59 ICU-12晚取消(-1)应23报22；康印河全天4顿加猪肝(¥12未对账)' },
+            chu2:  { table: 1, change: 0, reported: 1, addon: 0, addonPaid: true, note: '' },
+            guke:  { table: 2, change: 0, reported: 2, addon: 0, addonPaid: true, note: '徐志勇17:59转神外NICU，骨科仅结早午2份' }
+          },
+          signoff: createEmptySignoff()
+        },
+        '2026-12-18': {
+          locked: true,
+          depts: {
+            neuro: { table: 81, change: 3, reported: 84, addon: 0, addonPaid: true, note: '08:38 ICU-9王凤照转入神外，群报84份' },
+            icu:   { table: 20, change: -2, reported: 17, addon: 4, addonPaid: false, note: '【少报1份+漏4顿加猪肝】ICU-9转出(-2)应18报17；康印河4顿加猪肝(¥12未对账)' },
+            chu2:  { table: 1, change: 0, reported: 1, addon: 0, addonPaid: true, note: '' },
+            guke:  { table: 0, change: 0, reported: 0, addon: 0, addonPaid: true, note: '' }
+          },
+          signoff: createEmptySignoff()
+        },
+        '2026-12-19': {
+          locked: true,
+          depts: {
+            neuro: { table: 86, change: 2, reported: 88, addon: 0, addonPaid: true, note: '11床晚(+1)、13床午晚(+2)、N5晚取消(-1)，群报88份' },
+            icu:   { table: 17, change: 0, reported: 16, addon: 4, addonPaid: false, note: '【少报1份+漏4顿加猪肝】表5人共17份无退餐只报16份；康印河4顿加猪肝(¥12未对账)' },
+            chu2:  { table: 1, change: 0, reported: 1, addon: 0, addonPaid: true, note: '' },
+            guke:  { table: 0, change: 0, reported: 0, addon: 0, addonPaid: true, note: '' }
+          },
+          signoff: createEmptySignoff()
+        },
+        '2026-12-20': {
+          locked: true,
+          depts: {
+            neuro: { table: 85, change: -4, reported: 81, addon: 0, addonPaid: true, note: 'WPS实时云文档核平：85 - 4 = 81份（0差额）' },
+            icu:   { table: 18, change: 0, reported: 17, addon: 4, addonPaid: false, note: '【少报1份+漏4顿加猪肝】20:36龙军补发“ICU6床赵树军中午”未写加退同分钟回对；康印河4顿加猪肝(¥12)' },
+            chu2:  { table: 1, change: 0, reported: 1, addon: 0, addonPaid: true, note: '12楼外二科26床王凤仙 1份' },
+            guke:  { table: 0, change: 0, reported: 0, addon: 0, addonPaid: true, note: '' }
+          },
+          signoff: {
+            breakfast: { neuro: 28, icu: 5, chu2: 0, guke: 0, addon: 1, ret: 0, signed: true },
+            lunch:     { neuro: 32, icu: 8, chu2: 1, guke: 0, addon: 2, ret: 0, signed: true },
+            dinner:    { neuro: 21, icu: 5, chu2: 0, guke: 0, addon: 1, ret: 0, signed: true }
+          }
+        },
+        '2026-12-21': {
+          locked: false,
+          depts: {
+            neuro: { table: 78, change: 0, reported: 78, addon: 0, addonPaid: true, note: '21号底表：早26+午30(含5处√2顿)+晚22=78份（神经外科61+NICU17）' },
+            icu:   { table: 18, change: 0, reported: 18, addon: 4, addonPaid: false, note: '今日重点盯防：核实ICU-6赵树军午餐绿标、ICU-8康印河4顿加猪肝(¥12)' },
+            chu2:  { table: 0, change: 0, reported: 0, addon: 0, addonPaid: true, note: '' },
+            guke:  { table: 0, change: 0, reported: 0, addon: 0, addonPaid: true, note: '' }
+          },
+          signoff: createEmptySignoff()
+        }
+      },
+      postpartum: [
+        { id: 'pp1', customer: '示例 · 产科608床 张女士', period: '12.15-12.21（7天）', total: 1400, paid: 1400, note: '师傅代收，已转老板（可点击编辑或删除）' },
+        { id: 'pp2', customer: '示例 · 产科612床 李女士', period: '12.19-12.25（7天）', total: 1400, paid: 500, note: '定金500已转老板，尾款900出院结清' }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let currentTab = 'daily';
+  let currentMeal = 'breakfast';
+  let kpContext = null;
+  let kpStr = '0';
+  let lastKeyTs = 0; // Anti-misclick debounce
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.records && parsed.settings) return parsed;
+      }
+    } catch (e) {}
+    return getInitialState();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function applyTheme() {
+    const t = state.settings.theme || 'auto';
+    if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', t);
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  function fmtDateShort(iso) {
+    const parts = iso.split('-');
+    return parts.length === 3 ? `${parseInt(parts[1], 10)}/${parseInt(parts[2], 10)}` : iso;
+  }
+
+  function getSortedDates() {
+    return Object.keys(state.records).sort();
+  }
+
+  function calcDayStats(rec) {
+    const bp = Number(state.settings.basePrice) || 12;
+    const ap = Number(state.settings.addonPrice) || 3;
+    let expected = 0, reported = 0, shortMeals = 0, addonCount = 0, unpaidAddon = 0;
+    DEPTS.forEach(d => {
+      const item = rec.depts[d.key] || { table: 0, change: 0, reported: 0, addon: 0, addonPaid: true };
+      const exp = (Number(item.table) || 0) + (Number(item.change) || 0);
+      const rep = Number(item.reported) || 0;
+      const ad = Number(item.addon) || 0;
+      expected += exp;
+      reported += rep;
+      if (rep < exp) shortMeals += (exp - rep);
+      addonCount += ad;
+      if (!item.addonPaid && ad > 0) unpaidAddon += ad;
+    });
+    const shortMealRmb = shortMeals * bp;
+    const unpaidAddonRmb = unpaidAddon * ap;
+    const totalExpectedRmb = expected * bp + addonCount * ap;
+    const leakRmb = shortMealRmb + unpaidAddonRmb;
+    return { expected, reported, diff: reported - expected, shortMeals, shortMealRmb, addonCount, unpaidAddon, unpaidAddonRmb, totalExpectedRmb, leakRmb };
+  }
+
+  function renderAll() {
+    applyTheme();
+    document.getElementById('priceSubtitle').textContent =
+      `省中西医结合医院 · 基础 ¥${state.settings.basePrice}/份 · 加菜 ¥${state.settings.addonPrice}/项`;
+    renderDateStrips();
+    renderDaily();
+    renderSignoff();
+    renderMonthly();
+    renderPostpartum();
+  }
+
+  function renderDateStrips() {
+    const dates = getSortedDates();
+    const html = dates.map(dt => {
+      const st = calcDayStats(state.records[dt]);
+      const active = dt === state.selectedDate ? 'active' : '';
+      const dotCls = st.leakRmb > 0 ? 'alert' : 'ok';
+      const sub = st.leakRmb > 0 ? `漏¥${st.leakRmb}` : `${st.reported}份`;
+      return `<button class="date-chip ${active}" data-dt="${dt}">
+        <span class="dc-dot ${dotCls}"></span>
+        <span class="dc-day num">${fmtDateShort(dt)}</span>
+        <span class="dc-sub num">${sub}</span>
+      </button>`;
+    }).join('');
+    ['dateStrip', 'signoffDateStrip'].forEach(id => {
+      const el = document.getElementById(id);
+      el.innerHTML = html;
+      el.querySelectorAll('.date-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedDate = btn.dataset.dt;
+          saveState();
+          renderAll();
+        });
+      });
+    });
+  }
+
+  function renderDaily() {
+    const dt = state.selectedDate;
+    const rec = state.records[dt];
+    if (!rec) return;
+    const st = calcDayStats(rec);
+    const bp = state.settings.basePrice;
+    const ap = state.settings.addonPrice;
+
+    // Lock banner
+    const banner = document.getElementById('lockBanner');
+    if (rec.locked) {
+      banner.innerHTML = `<div class="status-banner locked">
+        <div class="status-banner-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span><strong>${dt} 历史账单已锁定</strong>（防止误触修改，如需调整请先解锁）</span>
+        </div>
+        <button class="btn btn-subtle btn-sm" id="btnToggleLock">解锁编辑</button>
+      </div>`;
+    } else {
+      banner.innerHTML = `<div class="status-banner unlocked">
+        <div class="status-banner-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+          <span><strong>${dt} 编辑模式</strong>（点击任意数字唤起防误触键盘）</span>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnToggleLock">锁定保存</button>
+      </div>`;
+    }
+    document.getElementById('btnToggleLock').onclick = () => {
+      rec.locked = !rec.locked;
+      saveState();
+      renderDaily();
+      showToast(rec.locked ? '已锁定当日账单' : '已解锁，可修改数据');
+    };
+
+    // KPIs
+    document.getElementById('dailyKpis').innerHTML = `
+      <div class="kpi-card accent">
+        <div class="kpi-label">当日应结总份数</div>
+        <div class="kpi-val num accent">${st.expected} <span style="font-size:13px;font-weight:600;">份</span></div>
+        <div class="kpi-sub num">应收总额 ¥${st.totalExpectedRmb}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">医院群内实报</div>
+        <div class="kpi-val num">${st.reported} <span style="font-size:13px;font-weight:600;">份</span></div>
+        <div class="kpi-sub num">差额：${st.diff === 0 ? '平账' : (st.diff > 0 ? '+' + st.diff : st.diff) + ' 份'}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">3元加单品项数</div>
+        <div class="kpi-val num ${st.unpaidAddon > 0 ? 'warn' : ''}">${st.addonCount} <span style="font-size:13px;font-weight:600;">项</span></div>
+        <div class="kpi-sub num">${st.unpaidAddon > 0 ? '未对账 ' + st.unpaidAddon + ' 项 (¥' + st.unpaidAddonRmb + ')' : '全部已纳入对账'}</div>
+      </div>
+      <div class="kpi-card ${st.leakRmb > 0 ? 'danger' : ''}">
+        <div class="kpi-label">当日漏算/风险金额</div>
+        <div class="kpi-val num ${st.leakRmb > 0 ? 'danger' : 'success'}">¥${st.leakRmb}</div>
+        <div class="kpi-sub num">${st.leakRmb > 0 ? `少报¥${st.shortMealRmb} + 漏加菜¥${st.unpaidAddonRmb}` : '今日账目清晰无漏算'}</div>
+      </div>
+    `;
+
+    // Dept cards
+    const dis = rec.locked ? 'disabled' : '';
+    document.getElementById('deptCards').innerHTML = DEPTS.map(d => {
+      const it = rec.depts[d.key];
+      const exp = (Number(it.table) || 0) + (Number(it.change) || 0);
+      const rep = Number(it.reported) || 0;
+      const diff = rep - exp;
+      const ad = Number(it.addon) || 0;
+      const shortRmb = diff < 0 ? Math.abs(diff) * bp : 0;
+      const addonLeak = (!it.addonPaid && ad > 0) ? ad * ap : 0;
+      const hasAlert = shortRmb > 0 || addonLeak > 0;
+
+      let badgeHtml = '<span class="badge badge-success">已平账</span>';
+      if (shortRmb > 0 && addonLeak > 0) badgeHtml = `<span class="badge badge-danger">少${Math.abs(diff)}份 + 漏${ad}项 (¥${shortRmb + addonLeak})</span>`;
+      else if (shortRmb > 0) badgeHtml = `<span class="badge badge-danger">少报 ${Math.abs(diff)} 份 (¥${shortRmb})</span>`;
+      else if (addonLeak > 0) badgeHtml = `<span class="badge badge-warn">加菜 ${ad} 项未对 (¥${addonLeak})</span>`;
+      else if (diff > 0) badgeHtml = `<span class="badge badge-neutral">多报 +${diff} 份</span>`;
+
+      return `<div class="card ${hasAlert ? 'alert-border' : ''}">
+        <div class="card-head">
+          <div>
+            <div class="card-title">${d.name}</div>
+            <div class="card-sub">${d.sub}</div>
+          </div>
+          ${badgeHtml}
+        </div>
+        <div class="field-grid">
+          <button class="tap-field" ${dis} data-dept="${d.key}" data-field="table" data-label="${d.name} · 底表/实出份数">
+            <span class="tf-label">底表 / 厨房实出</span>
+            <span class="tf-val num">${it.table}</span>
+          </button>
+          <button class="tap-field" ${dis} data-dept="${d.key}" data-field="change" data-signed="1" data-label="${d.name} · 当日净变动(+/-)">
+            <span class="tf-label">临时加减餐 (+/-)</span>
+            <span class="tf-val num ${it.change < 0 ? 'neg' : (it.change > 0 ? 'pos' : '')}">${it.change > 0 ? '+' + it.change : it.change}</span>
+          </button>
+          <button class="tap-field highlight" ${dis} data-dept="${d.key}" data-field="reported" data-label="${d.name} · 医院群内报数">
+            <span class="tf-label">医院群内实报</span>
+            <span class="tf-val num">${it.reported}</span>
+          </button>
+          <button class="tap-field ${ad > 0 && !it.addonPaid ? 'warn-hl' : ''}" ${dis} data-dept="${d.key}" data-field="addon" data-label="${d.name} · ¥${ap}加单品顿数">
+            <span class="tf-label">¥${ap}加单品顿数</span>
+            <span class="tf-val num">${ad}</span>
+          </button>
+        </div>
+
+        <div class="dept-summary-bar">
+          <span class="num">应结 <strong>${exp}份</strong> (¥${exp * bp})${ad > 0 ? ` + 加菜 ¥${ad * ap}` : ''}</span>
+          ${ad > 0 ? `<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:600;">
+            <input type="checkbox" class="chk-addon-paid" data-dept="${d.key}" ${it.addonPaid ? 'checked' : ''} ${dis} style="accent-color:var(--accent);">
+            加菜已核进账
+          </label>` : `<span class="num" style="color:var(--text-muted);">合计 ¥${exp * bp}</span>`}
+        </div>
+
+        <textarea class="note-input" rows="2" placeholder="异常留痕（如：绿标格、先回对后补报、加猪肝等）" data-dept="${d.key}" ${dis}>${it.note || ''}</textarea>
+        ${!rec.locked ? `<div class="quick-tags">
+          <button class="q-tag" data-dept="${d.key}" data-tag="ICU-6赵树军午餐绿标少算1份">+ 绿标少1份</button>
+          <button class="q-tag" data-dept="${d.key}" data-tag="ICU-8康印河每顿加猪肝">+ 加猪肝</button>
+          <button class="q-tag" data-dept="${d.key}" data-tag="龙军先回对后补报未改账">+ 先回对后补报</button>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+
+    // Bind events
+    document.querySelectorAll('#deptCards .tap-field').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (rec.locked) return;
+        const dk = btn.dataset.dept;
+        const fk = btn.dataset.field;
+        openKeypad({
+          title: btn.dataset.label,
+          value: rec.depts[dk][fk],
+          allowNegative: btn.dataset.signed === '1',
+          onConfirm: (val) => {
+            rec.depts[dk][fk] = val;
+            if (fk === 'addon' && val > 0 && rec.depts[dk].addonPaid === undefined) rec.depts[dk].addonPaid = false;
+            saveState();
+            renderAll();
+            showToast('已更新');
+          }
+        });
+      });
+    });
+
+    document.querySelectorAll('.chk-addon-paid').forEach(chk => {
+      chk.addEventListener('change', () => {
+        rec.depts[chk.dataset.dept].addonPaid = chk.checked;
+        saveState();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#deptCards .note-input').forEach(ta => {
+      ta.addEventListener('change', () => {
+        rec.depts[ta.dataset.dept].note = ta.value.trim();
+        saveState();
+      });
+    });
+
+    document.querySelectorAll('#deptCards .q-tag').forEach(tag => {
+      tag.addEventListener('click', () => {
+        const dk = tag.dataset.dept;
+        const cur = rec.depts[dk].note || '';
+        rec.depts[dk].note = cur ? `${cur}；${tag.dataset.tag}` : tag.dataset.tag;
+        saveState();
+        renderDaily();
+      });
+    });
+  }
+
+  /* TAB 2: SIGNOFF */
+  function renderSignoff() {
+    const dt = state.selectedDate;
+    const rec = state.records[dt];
+    if (!rec) return;
+    if (!rec.signoff) rec.signoff = createEmptySignoff();
+    document.getElementById('signoffDateTitle').textContent = dt;
+
+    document.querySelectorAll('#mealSeg .meal-seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.meal === currentMeal);
+    });
+
+    const m = rec.signoff[currentMeal];
+    const items = [
+      { k: 'neuro', label: '神经外科 + NICU 装车盒数' },
+      { k: 'icu', label: '重症医学科 (ICU) 装车盒数' },
+      { k: 'chu2', label: '12楼外二科 / 零星盒数' },
+      { k: 'guke', label: '骨科 / 其他病区盒数' },
+      { k: 'addon', label: `本餐 ¥${state.settings.addonPrice} 加单品份数（如猪肝）` },
+      { k: 'ret', label: '本餐退餐带回原盒核销（须见实物）' }
+    ];
+
+    document.getElementById('signoffRows').innerHTML = items.map(it => `
+      <div class="signoff-row">
+        <div style="font-weight:600;font-size:13px;">${it.label}</div>
+        <div class="stepper">
+          <button class="step-btn" data-sk="${it.k}" data-delta="-1">−</button>
+          <button class="step-val num" data-sk="${it.k}" data-label="${it.label}">${m[it.k] || 0}</button>
+          <button class="step-btn" data-sk="${it.k}" data-delta="1">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('chkLongjunSigned').checked = !!m.signed;
+
+    document.querySelectorAll('#signoffRows .step-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const k = b.dataset.sk;
+        const d = parseInt(b.dataset.delta, 10);
+        m[k] = Math.max(0, (m[k] || 0) + d);
+        saveState();
+        renderSignoff();
+      });
+    });
+
+    document.querySelectorAll('#signoffRows .step-val').forEach(b => {
+      b.addEventListener('click', () => {
+        const k = b.dataset.sk;
+        openKeypad({
+          title: b.dataset.label,
+          value: m[k] || 0,
+          allowNegative: false,
+          onConfirm: (val) => {
+            m[k] = Math.max(0, val);
+            saveState();
+            renderSignoff();
+          }
+        });
+      });
+    });
+
+    // Summary table
+    const meals = [
+      { key: 'breakfast', name: '早餐' },
+      { key: 'lunch', name: '午餐' },
+      { key: 'dinner', name: '晚餐' }
+    ];
+    let totN = 0, totI = 0, totC = 0, totG = 0, totA = 0, totR = 0;
+    const rowsHtml = meals.map(ml => {
+      const x = rec.signoff[ml.key];
+      const sub = (x.neuro || 0) + (x.icu || 0) + (x.chu2 || 0) + (x.guke || 0);
+      totN += x.neuro || 0; totI += x.icu || 0; totC += x.chu2 || 0; totG += x.guke || 0;
+      totA += x.addon || 0; totR += x.ret || 0;
+      return `<tr>
+        <td><strong>${ml.name}</strong></td>
+        <td class="num">${x.neuro || 0}</td>
+        <td class="num">${x.icu || 0}</td>
+        <td class="num">${(x.chu2 || 0) + (x.guke || 0)}</td>
+        <td class="num"><strong>${sub}</strong></td>
+        <td class="num">${x.addon || 0}</td>
+        <td class="num">${x.ret || 0}</td>
+        <td>${x.signed ? '<span class="badge badge-success">已签</span>' : '<span class="badge badge-neutral">待签</span>'}</td>
+      </tr>`;
+    }).join('');
+    const grand = totN + totI + totC + totG;
+    document.getElementById('signoffTotalBadge').textContent = `全天实出 ${grand} 份 · 退盒 ${totR}`;
+    document.getElementById('signoffSummaryTable').innerHTML = `
+      <thead><tr><th>餐别</th><th>神外</th><th>ICU</th><th>零星</th><th>实出小计</th><th>加菜</th><th>退回核销</th><th>龙军签收</th></tr></thead>
+      <tbody>
+        ${rowsHtml}
+        <tr style="background:var(--bg-subtle);font-weight:700;">
+          <td>全天合计</td><td class="num">${totN}</td><td class="num">${totI}</td><td class="num">${totC + totG}</td>
+          <td class="num">${grand}</td><td class="num">${totA}</td><td class="num">${totR}</td><td>—</td>
+        </tr>
+      </tbody>
+    `;
+  }
+
+  /* TAB 3: MONTHLY DASHBOARD */
+  function renderMonthly() {
+    const dates = getSortedDates();
+    let totExp = 0, totRep = 0, totShortMeals = 0, totShortRmb = 0, totAddon = 0, totUnpaidAddon = 0, totUnpaidAddonRmb = 0, totRmb = 0;
+    const rows = dates.map(dt => {
+      const st = calcDayStats(state.records[dt]);
+      totExp += st.expected; totRep += st.reported;
+      totShortMeals += st.shortMeals; totShortRmb += st.shortMealRmb;
+      totAddon += st.addonCount; totUnpaidAddon += st.unpaidAddon;
+      totUnpaidAddonRmb += st.unpaidAddonRmb; totRmb += st.totalExpectedRmb;
+      return { dt, st };
+    });
+    const grandLeak = totShortRmb + totUnpaidAddonRmb;
+
+    document.getElementById('monthlyKpis').innerHTML = `
+      <div class="kpi-card accent">
+        <div class="kpi-label">累计应结餐费（${dates.length}天）</div>
+        <div class="kpi-val num accent">¥${totRmb.toLocaleString()}</div>
+        <div class="kpi-sub num">应结 ${totExp} 份 · 实报 ${totRep} 份</div>
+      </div>
+      <div class="kpi-card ${totShortRmb > 0 ? 'danger' : ''}">
+        <div class="kpi-label">基础餐累计少报</div>
+        <div class="kpi-val num ${totShortRmb > 0 ? 'danger' : 'success'}">¥${totShortRmb}</div>
+        <div class="kpi-sub num">累计少报 ${totShortMeals} 份</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">3元加单品未对账</div>
+        <div class="kpi-val num ${totUnpaidAddonRmb > 0 ? 'warn' : 'success'}">¥${totUnpaidAddonRmb}</div>
+        <div class="kpi-sub num">总加菜 ${totAddon} 项 · 漏对 ${totUnpaidAddon} 项</div>
+      </div>
+      <div class="kpi-card ${grandLeak > 0 ? 'danger' : ''}">
+        <div class="kpi-label">合计查出漏算/风险</div>
+        <div class="kpi-val num ${grandLeak > 0 ? 'danger' : 'success'}">¥${grandLeak}</div>
+        <div class="kpi-sub">含基础餐少报与加菜漏算</div>
+      </div>
+    `;
+
+    // Pure CSS Bar Chart
+    const maxLeak = Math.max(24, ...rows.map(r => r.st.leakRmb));
+    document.getElementById('monthlyChart').innerHTML = rows.map(r => {
+      const mealPct = (r.st.shortMealRmb / maxLeak) * 100;
+      const addonPct = (r.st.unpaidAddonRmb / maxLeak) * 100;
+      const barInner = r.st.leakRmb > 0
+        ? `<div class="bar-seg-meal" style="width:${mealPct}%"></div><div class="bar-seg-addon" style="width:${addonPct}%"></div>`
+        : `<div class="bar-seg-ok" style="width:12%"></div>`;
+      return `<div class="bar-row">
+        <strong class="num">${fmtDateShort(r.dt)}</strong>
+        <div class="bar-track">${barInner}</div>
+        <span class="num" style="text-align:right;font-weight:700;color:${r.st.leakRmb > 0 ? 'var(--danger)' : 'var(--success)'};">
+          ${r.st.leakRmb > 0 ? '漏 ¥' + r.st.leakRmb : '平账'}
+        </span>
+      </div>`;
+    }).join('');
+
+    // Table
+    document.getElementById('monthlyTable').innerHTML = `
+      <thead><tr><th>日期</th><th>应结份数</th><th>医院实报</th><th>少报份数</th><th>加菜项(未对)</th><th>漏算金额</th><th>状态</th></tr></thead>
+      <tbody>
+        ${rows.map(r => `<tr style="cursor:pointer;" data-jump="${r.dt}">
+          <td class="num"><strong>${r.dt}</strong></td>
+          <td class="num">${r.st.expected}</td>
+          <td class="num">${r.st.reported}</td>
+          <td class="num" style="color:${r.st.shortMeals > 0 ? 'var(--danger)' : 'inherit'};font-weight:${r.st.shortMeals > 0 ? 700 : 400};">${r.st.shortMeals > 0 ? '-' + r.st.shortMeals : '0'}</td>
+          <td class="num">${r.st.addonCount} (${r.st.unpaidAddon})</td>
+          <td class="num" style="color:${r.st.leakRmb > 0 ? 'var(--danger)' : 'var(--success)'};font-weight:700;">¥${r.st.leakRmb}</td>
+          <td>${r.st.leakRmb > 0 ? '<span class="badge badge-danger">需核实</span>' : '<span class="badge badge-success">已平账</span>'}</td>
+        </tr>`).join('')}
+      </tbody>
+    `;
+    document.querySelectorAll('#monthlyTable tr[data-jump]').forEach(tr => {
+      tr.addEventListener('click', () => {
+        state.selectedDate = tr.dataset.jump;
+        saveState();
+        switchTab('daily');
+      });
+    });
+  }
+
+  /* TAB 4: POSTPARTUM LEDGER */
+  function renderPostpartum() {
+    const list = state.postpartum || [];
+    let totAmt = 0, totPaid = 0;
+    list.forEach(p => { totAmt += Number(p.total) || 0; totPaid += Number(p.paid) || 0; });
+    const totDue = totAmt - totPaid;
+
+    document.getElementById('postpartumKpis').innerHTML = `
+      <div class="kpi-card accent">
+        <div class="kpi-label">登记单数</div>
+        <div class="kpi-val num accent">${list.length} <span style="font-size:13px;">单</span></div>
+        <div class="kpi-sub">4字段极简登记</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">月子餐总应收</div>
+        <div class="kpi-val num">¥${totAmt.toLocaleString()}</div>
+        <div class="kpi-sub">含在订与续单</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">已转老板实收</div>
+        <div class="kpi-val num success">¥${totPaid.toLocaleString()}</div>
+        <div class="kpi-sub">已入老板账户</div>
+      </div>
+      <div class="kpi-card ${totDue > 0 ? 'danger' : ''}">
+        <div class="kpi-label">待结 / 未转尾款</div>
+        <div class="kpi-val num ${totDue > 0 ? 'danger' : 'success'}">¥${totDue.toLocaleString()}</div>
+        <div class="kpi-sub">${totDue > 0 ? '需跟进核销' : '全部结清'}</div>
+      </div>
+    `;
+
+    if (list.length === 0) {
+      document.getElementById('postpartumTable').innerHTML = `<tbody><tr><td style="text-align:center;color:var(--text-muted);padding:24px;">暂无月子餐记录，点击右上角“+ 新增月子餐”登记</td></tr></tbody>`;
+      return;
+    }
+
+    document.getElementById('postpartumTable').innerHTML = `
+      <thead><tr><th>客户 / 床号</th><th>订餐起止（天数）</th><th>应收</th><th>已转老板</th><th>待结</th><th>操作</th></tr></thead>
+      <tbody>
+        ${list.map(p => {
+          const due = (Number(p.total) || 0) - (Number(p.paid) || 0);
+          return `<tr>
+            <td><strong>${p.customer}</strong><div style="font-size:11px;color:var(--text-muted);">${p.note || ''}</div></td>
+            <td class="num">${p.period}</td>
+            <td class="num">¥${p.total}</td>
+            <td class="num" style="color:var(--success);font-weight:700;">¥${p.paid}</td>
+            <td class="num" style="color:${due > 0 ? 'var(--danger)' : 'var(--text-muted)'};font-weight:700;">¥${due}</td>
+            <td style="white-space:nowrap;">
+              ${due > 0 ? `<button class="btn btn-primary btn-sm" data-pp-settle="${p.id}">结清</button> ` : ''}
+              <button class="btn btn-subtle btn-sm" data-pp-edit="${p.id}">编辑</button>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    `;
+
+    document.querySelectorAll('[data-pp-settle]').forEach(btn => {
+      btn.onclick = () => {
+        const item = state.postpartum.find(x => x.id === btn.dataset.ppSettle);
+        if (item) {
+          item.paid = item.total;
+          saveState();
+          renderPostpartum();
+          showToast('已标记全额转给老板');
+        }
+      };
+    });
+
+    document.querySelectorAll('[data-pp-edit]').forEach(btn => {
+      btn.onclick = () => openPostpartumModal(btn.dataset.ppEdit);
+    });
+  }
+
+  /* Navigation */
+  function switchTab(tab) {
+    currentTab = tab;
+    ['daily', 'signoff', 'monthly', 'postpartum'].forEach(t => {
+      document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    });
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll('#mealSeg .meal-seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentMeal = btn.dataset.meal;
+      renderSignoff();
+    });
+  });
+
+  document.getElementById('chkLongjunSigned').addEventListener('change', (e) => {
+    const rec = state.records[state.selectedDate];
+    if (!rec.signoff) rec.signoff = createEmptySignoff();
+    rec.signoff[currentMeal].signed = e.target.checked;
+    saveState();
+    renderSignoff();
+    showToast(e.target.checked ? '已标记龙军签收' : '已取消签收标记');
+  });
+
+  document.getElementById('btnSyncToDaily').addEventListener('click', () => {
+    const rec = state.records[state.selectedDate];
+    if (!rec.signoff) return;
+    if (rec.locked) {
+      showToast('请先在“每日对账”解锁当日账单');
+      return;
+    }
+    const sumKey = k => (rec.signoff.breakfast[k] || 0) + (rec.signoff.lunch[k] || 0) + (rec.signoff.dinner[k] || 0);
+    const totalRet = sumKey('ret');
+    rec.depts.neuro.table = sumKey('neuro');
+    rec.depts.icu.table = sumKey('icu');
+    rec.depts.chu2.table = sumKey('chu2');
+    rec.depts.guke.table = sumKey('guke');
+    rec.depts.icu.addon = sumKey('addon');
+    if (totalRet > 0) rec.depts.neuro.note = (rec.depts.neuro.note ? rec.depts.neuro.note + '；' : '') + `当日退餐带回原盒核销${totalRet}份`;
+    saveState();
+    switchTab('daily');
+    showToast('已同步后厨全天实出数到每日对账');
+  });
+
+  /* Keypad Logic (Anti-misclick with debounce) */
+  function openKeypad(ctx) {
+    kpContext = ctx;
+    kpStr = String(ctx.value || 0);
+    document.getElementById('kpTitle').textContent = ctx.title;
+    document.getElementById('kpValue').textContent = kpStr;
+    document.getElementById('kpSignBtn').style.display = ctx.allowNegative ? 'inline-flex' : 'none';
+    document.getElementById('keypadOverlay').classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  window.closeModal = closeModal;
+
+  document.getElementById('kpClose').onclick = () => closeModal('keypadOverlay');
+  document.getElementById('kpSignBtn').onclick = () => {
+    const v = parseInt(kpStr, 10) || 0;
+    kpStr = String(-v);
+    document.getElementById('kpValue').textContent = kpStr;
+  };
+
+  document.querySelectorAll('#keypadOverlay [data-qk]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastKeyTs < 90) return;
+      lastKeyTs = now;
+      let v = (parseInt(kpStr, 10) || 0) + parseInt(btn.dataset.qk, 10);
+      if (!kpContext.allowNegative) v = Math.max(0, v);
+      kpStr = String(v);
+      document.getElementById('kpValue').textContent = kpStr;
+    });
+  });
+
+  document.querySelectorAll('#keypadOverlay .kp-key').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastKeyTs < 90) return;
+      lastKeyTs = now;
+      const k = btn.dataset.k;
+      if (k === 'clear') { kpStr = '0'; }
+      else if (k === 'back') {
+        kpStr = kpStr.length <= 1 || (kpStr.length === 2 && kpStr.startsWith('-')) ? '0' : kpStr.slice(0, -1);
+      } else {
+        if (kpStr === '0') kpStr = k;
+        else if (kpStr === '-0') kpStr = '-' + k;
+        else if (kpStr.replace('-', '').length < 4) kpStr += k;
+      }
+      document.getElementById('kpValue').textContent = kpStr;
+    });
+  });
+
+  document.getElementById('kpConfirm').onclick = () => {
+    if (kpContext && kpContext.onConfirm) {
+      let val = parseInt(kpStr, 10) || 0;
+      if (!kpContext.allowNegative) val = Math.max(0, val);
+      kpContext.onConfirm(val);
+    }
+    closeModal('keypadOverlay');
+  };
+
+  /* Add Date */
+  document.getElementById('btnAddDate').onclick = () => {
+    const dates = getSortedDates();
+    const last = dates[dates.length - 1] || '2026-12-21';
+    const d = new Date(last + 'T00:00:00');
+    d.setDate(d.getDate() + 1);
+    const nextIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    document.getElementById('newDateInput').value = nextIso;
+    document.getElementById('addDateOverlay').classList.add('open');
+  };
+
+  document.getElementById('btnConfirmAddDate').onclick = () => {
+    const dt = document.getElementById('newDateInput').value;
+    if (!dt) return;
+    if (!state.records[dt]) {
+      const carry = document.getElementById('newDateCarry').value === 'yes';
+      const dates = getSortedDates();
+      const prev = state.records[dates[dates.length - 1]];
+      const prevIcuAddon = (carry && prev) ? (prev.depts.icu.addon || 0) : 0;
+      state.records[dt] = {
+        locked: false,
+        depts: {
+          neuro: { table: 0, change: 0, reported: 0, addon: 0, addonPaid: true, note: '' },
+          icu:   { table: 0, change: 0, reported: 0, addon: prevIcuAddon, addonPaid: prevIcuAddon === 0, note: prevIcuAddon > 0 ? '沿用前一日加菜项提醒（核对康印河加猪肝等）' : '' },
+          chu2:  { table: 0, change: 0, reported: 0, addon: 0, addonPaid: true, note: '' },
+          guke:  { table: 0, change: 0, reported: 0, addon: 0, addonPaid: true, note: '' }
+        },
+        signoff: createEmptySignoff()
+      };
+    }
+    state.selectedDate = dt;
+    saveState();
+    closeModal('addDateOverlay');
+    renderAll();
+    showToast(`已切换到 ${dt}`);
+  };
+
+  /* Postpartum Modal */
+  function openPostpartumModal(editId) {
+    const delBtn = document.getElementById('btnDeletePp');
+    if (editId) {
+      const p = state.postpartum.find(x => x.id === editId);
+      if (!p) return;
+      document.getElementById('ppModalTitle').textContent = '编辑月子餐台账';
+      document.getElementById('ppEditId').value = p.id;
+      document.getElementById('ppCustomer').value = p.customer;
+      document.getElementById('ppPeriod').value = p.period;
+      document.getElementById('ppTotal').value = p.total;
+      document.getElementById('ppPaid').value = p.paid;
+      document.getElementById('ppNote').value = p.note || '';
+      delBtn.classList.remove('hidden');
+    } else {
+      document.getElementById('ppModalTitle').textContent = '新增月子餐登记';
+      document.getElementById('ppEditId').value = '';
+      document.getElementById('ppCustomer').value = '';
+      document.getElementById('ppPeriod').value = '';
+      document.getElementById('ppTotal').value = '';
+      document.getElementById('ppPaid').value = '';
+      document.getElementById('ppNote').value = '';
+      delBtn.classList.add('hidden');
+    }
+    document.getElementById('postpartumOverlay').classList.add('open');
+  }
+
+  document.getElementById('btnAddPostpartum').onclick = () => openPostpartumModal(null);
+
+  document.getElementById('btnSavePp').onclick = () => {
+    const customer = document.getElementById('ppCustomer').value.trim();
+    const period = document.getElementById('ppPeriod').value.trim();
+    const total = Number(document.getElementById('ppTotal').value) || 0;
+    const paid = Number(document.getElementById('ppPaid').value) || 0;
+    const note = document.getElementById('ppNote').value.trim();
+    if (!customer) { showToast('请填写客户/床号'); return; }
+    const eid = document.getElementById('ppEditId').value;
+    if (eid) {
+      const idx = state.postpartum.findIndex(x => x.id === eid);
+      if (idx >= 0) state.postpartum[idx] = { id: eid, customer, period, total, paid, note };
+    } else {
+      state.postpartum.unshift({ id: 'pp_' + Date.now(), customer, period, total, paid, note });
+    }
+    saveState();
+    closeModal('postpartumOverlay');
+    renderPostpartum();
+    showToast('月子餐台账已保存');
+  };
+
+  document.getElementById('btnDeletePp').onclick = () => {
+    const eid = document.getElementById('ppEditId').value;
+    state.postpartum = state.postpartum.filter(x => x.id !== eid);
+    saveState();
+    closeModal('postpartumOverlay');
+    renderPostpartum();
+    showToast('已删除该条记录');
+  };
+
+  /* Copy helpers */
+  function copyText(txt, tip) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast(tip)).catch(() => fallbackCopy(txt, tip));
+    } else fallbackCopy(txt, tip);
+  }
+  function fallbackCopy(txt, tip) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(tip);
+  }
+
+  document.getElementById('btnCopyDaily').onclick = () => {
+    const dt = state.selectedDate;
+    const rec = state.records[dt];
+    const st = calcDayStats(rec);
+    const lines = [`【${dt} 省中西医结合医院膳食对账单】`];
+    DEPTS.forEach(d => {
+      const it = rec.depts[d.key];
+      const exp = (Number(it.table) || 0) + (Number(it.change) || 0);
+      if (exp > 0 || it.reported > 0 || it.addon > 0) {
+        lines.push(`• ${d.name}：应结${exp}份 / 医院报${it.reported}份${it.addon > 0 ? ` + 加菜${it.addon}项` : ''}`);
+      }
+    });
+    lines.push(`合计：应结${st.expected}份，实报${st.reported}份，加菜${st.addonCount}项，应收¥${st.totalExpectedRmb}`);
+    if (st.leakRmb > 0) lines.push(`⚠️ 异常提醒：当日少报/漏算风险合计 ¥${st.leakRmb}`);
+    copyText(lines.join('\n'), '已复制今日对账文本');
+  };
+
+  document.getElementById('btnCopySignoff').onclick = () => {
+    const dt = state.selectedDate;
+    const m = state.records[dt].signoff[currentMeal];
+    const mn = { breakfast: '早餐', lunch: '午餐', dinner: '晚餐' }[currentMeal];
+    const tot = (m.neuro || 0) + (m.icu || 0) + (m.chu2 || 0) + (m.guke || 0);
+    const txt = `【${dt} ${mn} 后厨出餐签收】\n神外+NICU：${m.neuro}份｜ICU：${m.icu}份｜零星：${(m.chu2||0)+(m.guke||0)}份\n本餐实出合计：${tot}份｜加单品：${m.addon}项｜退餐带回原盒：${m.ret}份\n龙军签收状态：${m.signed ? '已点数签收' : '待签收'}`;
+    copyText(txt, '已复制本餐签收记录');
+  };
+
+  document.getElementById('btnCopyBossReport').onclick = () => {
+    const dates = getSortedDates();
+    let totExp = 0, totRep = 0, totShort = 0, totShortRmb = 0, totUnpaid = 0, totUnpaidRmb = 0, totRmb = 0;
+    dates.forEach(dt => {
+      const s = calcDayStats(state.records[dt]);
+      totExp += s.expected; totRep += s.reported; totShort += s.shortMeals;
+      totShortRmb += s.shortMealRmb; totUnpaid += s.unpaidAddon; totUnpaidRmb += s.unpaidAddonRmb; totRmb += s.totalExpectedRmb;
+    });
+    let ppTotal = 0, ppPaid = 0;
+    (state.postpartum || []).forEach(p => { ppTotal += Number(p.total) || 0; ppPaid += Number(p.paid) || 0; });
+    const txt = `【医院定制餐对账汇总（${dates[0]} 至 ${dates[dates.length - 1]}）】\n一、匀浆膳（共${dates.length}天）\n• 应结总份数：${totExp}份｜医院实报：${totRep}份｜应收总额：¥${totRmb}\n• 基础餐少报：${totShort}份（¥${totShortRmb}）\n• 3元加单品未对账：${totUnpaid}项（¥${totUnpaidRmb}）\n• 合计查出漏算/风险：¥${totShortRmb + totUnpaidRmb}\n\n二、月子餐台账（${(state.postpartum||[]).length}单）\n• 总应收：¥${ppTotal}｜已转老板：¥${ppPaid}｜待结尾款：¥${ppTotal - ppPaid}`;
+    copyText(txt, '已复制老板微信汇报稿');
+  };
+
+  document.getElementById('btnCopyPostpartum').onclick = () => {
+    const list = state.postpartum || [];
+    let tot = 0, paid = 0;
+    const lines = ['【月子餐台账汇总】'];
+    list.forEach(p => {
+      tot += Number(p.total) || 0; paid += Number(p.paid) || 0;
+      const due = (Number(p.total) || 0) - (Number(p.paid) || 0);
+      lines.push(`• ${p.customer}｜${p.period}｜应收¥${p.total}，已转¥${p.paid}${due > 0 ? `，待结¥${due}` : '（已结清）'}`);
+    });
+    lines.push(`合计：应收¥${tot}｜已转老板¥${paid}｜待结¥${tot - paid}`);
+    copyText(lines.join('\n'), '已复制月子餐汇总');
+  };
+
+  /* CSV Export (UTF-8 BOM for Windows Excel) */
+  document.getElementById('btnExportCsv').onclick = () => {
+    const dates = getSortedDates();
+    const header = ['日期', '科室', '底表/实出', '临时变动', '应结份数', '医院报数', '差额份数', '加菜项数', '加菜是否入账', '漏算金额(元)', '备注'];
+    const rows = [header.join(',')];
+    const bp = state.settings.basePrice, ap = state.settings.addonPrice;
+    dates.forEach(dt => {
+      const rec = state.records[dt];
+      DEPTS.forEach(d => {
+        const it = rec.depts[d.key];
+        const exp = (Number(it.table) || 0) + (Number(it.change) || 0);
+        const diff = (Number(it.reported) || 0) - exp;
+        const leak = (diff < 0 ? Math.abs(diff) * bp : 0) + (!it.addonPaid && it.addon > 0 ? it.addon * ap : 0);
+        const noteSafe = '"' + String(it.note || '').replace(/"/g, '""') + '"';
+        rows.push([dt, d.name, it.table, it.change, exp, it.reported, diff, it.addon, it.addonPaid ? '已入账' : '未对账', leak, noteSafe].join(','));
+      });
+    });
+    const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `医院膳食对账报表_${dates[0]}_${dates[dates.length - 1]}.csv`;
+    a.click();
+    showToast('已导出 CSV 报表（Excel 可直接打开）');
+  };
+
+  /* Settings & JSON Backup */
+  document.getElementById('btnSettings').onclick = () => {
+    document.getElementById('setBasePrice').value = state.settings.basePrice;
+    document.getElementById('setAddonPrice').value = state.settings.addonPrice;
+    document.getElementById('setTheme').value = state.settings.theme || 'auto';
+    document.getElementById('settingsOverlay').classList.add('open');
+  };
+
+  document.getElementById('btnSaveSettings').onclick = () => {
+    state.settings.basePrice = Math.max(1, Number(document.getElementById('setBasePrice').value) || 12);
+    state.settings.addonPrice = Math.max(0, Number(document.getElementById('setAddonPrice').value) || 3);
+    state.settings.theme = document.getElementById('setTheme').value;
+    saveState();
+    closeModal('settingsOverlay');
+    renderAll();
+    showToast('设置已保存');
+  };
+
+  document.getElementById('btnExportJson').onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `膳食对账台备份_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    showToast('已导出备份文件');
+  };
+
+  document.getElementById('btnImportJson').onclick = () => document.getElementById('jsonFileInput').click();
+  document.getElementById('jsonFileInput').onchange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed && parsed.records) {
+          state = parsed;
+          saveState();
+          closeModal('settingsOverlay');
+          renderAll();
+          showToast('已恢复备份数据');
+        } else showToast('文件格式不正确');
+      } catch (err) { showToast('解析失败'); }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  };
+
+  document.getElementById('btnResetDemo').onclick = () => {
+    if (confirm('确定恢复到 12月14日-21日 初始核查数据吗？当前新增记录将被覆盖。')) {
+      state = getInitialState();
+      saveState();
+      closeModal('settingsOverlay');
+      renderAll();
+      showToast('已恢复初始核查数据');
+    }
+  };
+
+  // Click backdrop to close modals
+  document.querySelectorAll('.overlay').forEach(ov => {
+    ov.addEventListener('click', (e) => {
+      if (e.target === ov) ov.classList.remove('open');
+    });
+  });
+
+  // Edge-swipe right to close open modal or go back to Daily tab
+  let touchStartX = 0, touchStartY = 0;
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (touchStartX < 36 && e.changedTouches.length === 1) {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+      if (dx > 70 && dy < 50) {
+        const openOv = document.querySelector('.overlay.open');
+        if (openOv) openOv.classList.remove('open');
+        else if (currentTab !== 'daily') switchTab('daily');
+      }
+    }
+  }, { passive: true });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
